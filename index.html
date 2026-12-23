@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DraftPulse C9 — LoL Fearless Draft & Macro Scouting Workbench</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">C9</div>
+      <div>
+        <h1>DraftPulse C9</h1>
+        <p class="subtitle">Modular Fearless Draft Organizer &amp; Macro Scouting Workbench · Built for Cloud9 × JetBrains</p>
+      </div>
+    </div>
+    <div class="series-controls">
+      <label class="ctrl">
+        <span>Opponent</span>
+        <select id="opponent-select"></select>
+      </label>
+      <label class="ctrl">
+        <span>Format</span>
+        <select id="format-select">
+          <option value="BO5" selected>Bo5 Fearless</option>
+          <option value="BO3">Bo3 Fearless</option>
+        </select>
+      </label>
+      <label class="ctrl">
+        <span>Cloud9 Side</span>
+        <select id="side-select">
+          <option value="BLUE" selected>Blue Side</option>
+          <option value="RED">Red Side</option>
+        </select>
+      </label>
+      <button id="demo-fill-btn" class="btn btn-secondary" title="Auto-simulate a complete pro draft step-by-step">Auto-Sim Draft</button>
+      <button id="export-json-btn" class="btn btn-secondary">Export Series JSON</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Status & Fearless Banner -->
+    <section class="turn-banner" id="turn-banner">
+      <div class="turn-left">
+        <span class="game-pill" id="game-pill">GAME 1 / 5</span>
+        <span class="step-pill" id="step-pill">STEP 1/20 · BLUE BAN (BB1)</span>
+        <span class="score-pill" id="series-score">Series 0 - 0</span>
+      </div>
+      <div class="turn-actions">
+        <button id="undo-btn" class="btn btn-ghost">Undo</button>
+        <button id="reset-game-btn" class="btn btn-ghost">Reset Game</button>
+        <button id="lock-blue-btn" class="btn btn-primary" disabled>Lock Game (Blue Win)</button>
+        <button id="lock-red-btn" class="btn btn-danger" disabled>Lock Game (Red Win)</button>
+      </div>
+    </section>
+
+    <!-- Main 3-column War Room -->
+    <section class="war-room">
+      <!-- BLUE SIDE -->
+      <aside class="side-panel blue-side">
+        <div class="side-header">
+          <h2 id="blue-team-name">Cloud9 (Blue)</h2>
+          <span class="missing-roles" id="blue-missing">Needs: TOP · JGL · MID · BOT · SUP</span>
+        </div>
+        <div class="bans-row" id="blue-bans"></div>
+        <div class="picks-col" id="blue-picks"></div>
+        <div class="comp-metrics" id="blue-metrics"></div>
+      </aside>
+
+      <!-- CENTER: RECOMMENDATIONS + CHAMPION GRID -->
+      <section class="center-desk">
+        <div class="card reco-card">
+          <div class="card-head">
+            <h3>AI Draft Assistant — Live Recommendations</h3>
+            <span class="badge" id="reco-context">Analyzing BB1</span>
+          </div>
+          <div class="reco-list" id="reco-list"></div>
+        </div>
+
+        <div class="card pool-card">
+          <div class="pool-toolbar">
+            <div class="role-tabs" id="role-tabs">
+              <button class="tab active" data-role="ALL">ALL</button>
+              <button class="tab" data-role="TOP">TOP</button>
+              <button class="tab" data-role="JGL">JGL</button>
+              <button class="tab" data-role="MID">MID</button>
+              <button class="tab" data-role="BOT">BOT</button>
+              <button class="tab" data-role="SUP">SUP</button>
+            </div>
+            <input type="search" id="champ-search" placeholder="Search champion (e.g. Azir, Vi, K'Sante)..." />
+          </div>
+          <div class="pressure-strip" id="pressure-strip"></div>
+          <div class="champ-grid" id="champ-grid"></div>
+        </div>
+      </section>
+
+      <!-- RED SIDE -->
+      <aside class="side-panel red-side">
+        <div class="side-header">
+          <h2 id="red-team-name">FlyQuest (Red)</h2>
+          <span class="missing-roles" id="red-missing">Needs: TOP · JGL · MID · BOT · SUP</span>
+        </div>
+        <div class="bans-row" id="red-bans"></div>
+        <div class="picks-col" id="red-picks"></div>
+        <div class="comp-metrics" id="red-metrics"></div>
+      </aside>
+    </section>
+
+    <!-- Bottom Row: Opponent Macro Scouting + Fearless Graveyard -->
+    <section class="bottom-grid">
+      <div class="card scouting-card">
+        <div class="card-head">
+          <h3 id="scouting-title">Opponent Macro Scouting — FlyQuest</h3>
+          <span class="badge" id="scouting-region">LTA North</span>
+        </div>
+        <div class="kpi-row" id="scouting-kpis"></div>
+        <p class="scouting-style" id="scouting-style"></p>
+        <ul class="scouting-notes" id="scouting-notes"></ul>
+        <div class="coach-notes-box">
+          <label for="coach-notes">Game Prep / Coach Notes</label>
+          <textarea id="coach-notes" rows="2" placeholder="Record game plan, lane-swap trigger, or Level 1 invade notes..."></textarea>
+        </div>
+      </div>
+
+      <div class="card graveyard-card">
+        <div class="card-head">
+          <h3>Fearless Draft Graveyard (Series Lockouts)</h3>
+          <span class="badge" id="locked-count">0 Locked</span>
+        </div>
+        <div id="graveyard-body" class="graveyard-body">
+          <p class="muted">No champions locked yet. Complete Game 1 and click <strong>Lock Game</strong> to carry all 10 picked champions into the Fearless lockout pool for Game 2+.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>DraftPulse C9 · Open Source (Apache-2.0) · Team TuNguyen · Cloud9 × JetBrains Sky's The Limit Hackathon 2026</span>
+  </footer>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
